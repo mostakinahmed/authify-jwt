@@ -13,8 +13,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/", verifyToken, (req, res) => {
-  res.render("index");
+app.get("/", (req, res) => {
+  res.render("home");
 });
 
 app.get("/signup", (req, res) => {
@@ -40,8 +40,12 @@ app.post("/signup", async (req, res) => {
   });
 });
 
-app.get("/login", async (req, res) => {
+app.get("/login", (req, res) => {
   res.render("login");
+});
+
+app.get("/index", verifyToken, (req, res) => {
+  res.render("index");
 });
 
 app.post("/login", async (req, res) => {
@@ -58,7 +62,7 @@ app.post("/login", async (req, res) => {
 
     const token = jwt.sign({ email }, "secret", { expiresIn: "1h" });
     res.cookie("token", token, { httpOnly: true }); // secure in prod
-    res.redirect("/");
+    res.redirect("/index");
   } catch (err) {
     console.error(err);
     res.redirect("/login");
